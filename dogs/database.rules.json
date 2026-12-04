@@ -1,0 +1,54 @@
+{
+  "rules": {
+    "categories": {
+      ".read": true,
+      "$category": {
+        ".write": "newData.exists() && !data.exists()",
+        ".validate": "$category.length <= 30 && newData.isString() && newData.val().length <= 30"
+      }
+    },
+    "labels": {
+      ".read": true,
+      "$guid": {
+        "$who": {
+          ".write": "newData.exists()",
+          ".validate": "$guid.length === 36 && $who.length <= 40 && newData.hasChildren(['dog', 'name', 'ts']) && (newData.child('dog').val() === false || newData.hasChild('category'))",
+          "dog": {
+            ".validate": "newData.isBoolean()"
+          },
+          "category": {
+            ".validate": "newData.isString() && newData.val().length <= 30 && newData.parent().child('dog').val() === true"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "ts": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "presence": {
+      ".read": true,
+      "$session": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['who', 'name', 'viewing'])",
+        "who": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "viewing": {
+          ".validate": "newData.isString() && newData.val().length <= 36"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

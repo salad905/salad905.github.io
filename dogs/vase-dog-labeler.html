@@ -9,255 +9,172 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; font-family: "Comic Sans MS", "Comic Relief", Roboto, sans-serif; color: #fff; }
 body { background: url('../images/000052090024.jpg') center/cover fixed; }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: -1; }
+[hidden] { display: none !important; }
 
-.overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: -1; }
+button {
+  font-family: inherit; font-weight: bold; font-size: 1em; cursor: pointer;
+  background: #1E5E16; color: #E2FFDE;
+  border: 2px solid #38732F; border-radius: 5px; padding: 8px 16px;
+}
+button:hover:not(:disabled) { background: #38732F; }
+button:disabled { opacity: 0.4; cursor: default; }
 
-/* ── Overlays ── */
-#zoom-overlay {
-  display: none; position: fixed; inset: 0;
-  background: rgba(0,0,0,0.92); z-index: 300;
-  cursor: zoom-out; align-items: center; justify-content: center;
-}
-#zoom-overlay.on { display: flex; }
-#zoom-overlay img { max-width: 98vw; max-height: 98vh; object-fit: contain; }
-
-#help-overlay {
-  display: none; position: fixed; inset: 0;
-  background: rgba(0,0,0,0.7); z-index: 400; overflow-y: auto;
-}
-#help-overlay.on { display: block; }
-#help-box {
-  background: rgba(38,102,28,0.95); max-width: 500px;
-  margin: 40px auto; padding: 24px; border-radius: 8px;
-}
-#help-box h2, #help-box h3 { color: #E2FFDE; margin-bottom: 10px; }
-#help-box p { margin-bottom: 10px; line-height: 1.5; }
-#help-box table { border-collapse: collapse; margin-top: 6px; }
-#help-box td { padding: 4px 14px 4px 0; }
-#help-box button {
-  margin-top: 14px; background: #1E5E16; color: #E2FFDE;
-  border: none; padding: 8px 20px; border-radius: 5px;
-  cursor: pointer; font-family: inherit; font-weight: bold;
-}
-#help-box button:hover { background: #38732F; }
-
-/* ── Start / Done screens ── */
-.plain-screen {
-  max-width: 700px; margin: 30px auto; padding: 24px;
+/* ── Start screen ── */
+#screen-start {
+  max-width: 520px; margin: 30px auto; padding: 24px;
   background: rgba(38,102,28,0.85); border-radius: 8px;
   box-shadow: 0 0 10px rgba(0,0,0,0.3);
 }
-.plain-screen h1, .plain-screen h2 { color: #E2FFDE; margin-bottom: 14px; }
-.plain-screen p, .plain-screen label { display: block; margin-bottom: 12px; line-height: 1.6; }
-.plain-screen button {
-  background: #1E5E16; color: #E2FFDE;
-  border: none; padding: 8px 18px; margin: 3px 4px 3px 0;
-  border-radius: 5px; cursor: pointer;
-  font-family: inherit; font-weight: bold; font-size: 1em;
+#screen-start h1 { color: #E2FFDE; margin-bottom: 14px; }
+#screen-start label { display: block; font-weight: bold; margin-bottom: 4px; }
+#screen-start input {
+  width: 100%; font-family: inherit; font-size: 1em; padding: 8px 10px; margin-bottom: 14px;
+  border: 2px solid #38732F; border-radius: 5px; background: #E2FFDE; color: #1E5E16;
 }
-.plain-screen button:hover { background: #38732F; }
-.plain-screen button:disabled { opacity: 0.45; cursor: default; }
-.plain-screen input[type="file"] { margin-top: 4px; color: #E2FFDE; }
-.err  { color: #ffaaaa; margin-top: 6px; }
-.info { color: #c8f0c4; font-style: italic; font-size: .9em; }
-.session-box {
-  border: 1px solid #38732F; padding: 14px; margin-bottom: 18px;
-  border-radius: 6px; background: rgba(0,0,0,0.2);
-}
-#btn-start {
-  background: #E2FFDE; color: #1E5E16;
-  font-size: 1.2em; padding: 12px 32px;
-  border: 2px solid #38732F; margin-top: 4px;
-}
-#btn-start:hover:not(:disabled) { background: #c8f0c4; }
+#status { color: #c8f0c4; margin-top: 10px; }
+#status.err { color: #ffbbbb; }
 
 /* ── Label screen ── */
-#screen-label { display: none; flex-direction: column; height: 100vh; }
-#screen-label.active { display: flex; }
+#screen-label { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 
-#top-bar {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  padding: 8px 14px; background: rgba(0,0,0,0.6); flex-shrink: 0;
-}
-#top-bar button {
-  background: none; border: 1px solid #E2FFDE; color: #E2FFDE;
-  padding: 4px 10px; cursor: pointer; border-radius: 4px;
-  font-family: inherit; font-size: .9em;
-}
-#top-bar button:hover { background: rgba(255,255,255,0.1); }
+#top-bar { background: rgba(0,0,0,0.6); padding: 8px 14px; flex-shrink: 0; }
+#top-row { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+#top-row button { font-size: .85em; padding: 4px 10px; }
 #progress-text { font-weight: bold; color: #E2FFDE; }
-#prev-label { font-size: .85em; color: #c8f0c4; font-style: italic; }
-#btn-export-mid { margin-left: auto; }
+#conn { font-size: .85em; color: #c8f0c4; }
+#conn.off { color: #ffbbbb; }
+#record-link { color: #c8f0c4; font-size: .9em; }
+#btn-export { margin-left: auto; }
+#bar { height: 8px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; margin: 8px 0; }
+#bar-fill { height: 100%; width: 0; background: #E2FFDE; transition: width .3s; }
+#people { display: flex; gap: 6px; flex-wrap: wrap; max-height: 62px; overflow-y: auto; }
+.person {
+  font-size: .85em; padding: 2px 10px; border-radius: 12px;
+  background: rgba(255,255,255,0.1); color: #E2FFDE;
+}
+.person::before {
+  content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px;
+  border-radius: 50%; background: #777;
+}
+.person.online::before { background: #7dff6a; }
+.person.me { outline: 1px solid #E2FFDE; }
 
 #img-area {
   flex: 1; min-height: 0; position: relative;
   display: flex; align-items: center; justify-content: center;
   background: #111; overflow: hidden;
 }
-#main-img {
-  max-width: 100%; max-height: 100%;
-  object-fit: contain; display: block;
-  user-select: none; pointer-events: none;
-}
-#box-canvas {
-  position: absolute; top: 0; left: 0;
-  width: 100%; height: 100%;
-  cursor: crosshair; touch-action: none;
-}
-#img-error {
-  display: none; color: #ccc; text-align: center;
-  padding: 24px; position: absolute;
-}
-#img-error button {
-  display: block; margin: 10px auto 0;
-  background: #1E5E16; color: #E2FFDE;
-  border: none; padding: 8px 16px; border-radius: 5px;
-  cursor: pointer; font-family: inherit; font-weight: bold;
-}
-#img-error button:hover { background: #38732F; }
+#main-img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; user-select: none; }
+#main-img.loading { visibility: hidden; }
+#message { position: absolute; text-align: center; padding: 24px; color: #ccc; }
+#message button { margin: 10px 4px 0; }
 
-/* ── Button bar ── */
 #btn-bar {
-  display: flex; align-items: center; justify-content: center;
-  gap: 8px; padding: 12px 10px; flex-wrap: wrap;
-  background: rgba(0,0,0,0.6); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 12px 10px; background: rgba(0,0,0,0.6); flex-shrink: 0;
 }
-.btn-nav {
-  font-size: 1em; font-weight: bold; padding: 10px 16px; cursor: pointer;
-  background: rgba(255,255,255,0.08); border: 1px solid #aaa;
-  color: #E2FFDE; border-radius: 5px; font-family: inherit;
+#btn-no, #btn-yes { font-size: 1.2em; padding: 12px 0; width: min(180px, 34vw); }
+#btn-yes { background: #E2FFDE; color: #1E5E16; }
+#btn-yes:hover:not(:disabled) { background: #c8f0c4; }
+#btn-no.chosen, #btn-yes.chosen { outline: 3px solid #ffe066; }
+#category-panel { padding: 0 10px 12px; background: rgba(0,0,0,0.6); text-align: center; flex-shrink: 0; }
+#categories { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; max-height: 30vh; overflow-y: auto; padding: 4px; }
+#categories button.chosen { outline: 3px solid #ffe066; }
+#new-category-form { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+#new-category {
+  width: min(280px, 70vw); font-family: inherit; font-size: 1em; padding: 6px 10px;
+  border: 2px solid #38732F; border-radius: 5px; background: #E2FFDE; color: #1E5E16;
 }
-.btn-nav:hover:not(:disabled) { background: rgba(255,255,255,0.18); }
-.btn-nav:disabled { opacity: 0.3; cursor: default; }
-#box-count {
-  color: #c8f0c4; font-style: italic; font-size: .95em;
-  min-width: 110px; text-align: center;
+#question { text-align: center; padding-top: 8px; background: rgba(0,0,0,0.6); font-weight: bold; color: #E2FFDE; }
+
+#zoom {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 300;
+  display: flex; align-items: center; justify-content: center; cursor: zoom-out;
 }
-.btn-action {
-  font-size: 1em; font-weight: bold; padding: 10px 18px; cursor: pointer;
-  background: #1E5E16; color: #E2FFDE;
-  border: 2px solid #38732F; border-radius: 5px; font-family: inherit;
-}
-.btn-action:hover { background: #38732F; }
-.btn-confirm {
-  font-size: 1.1em; font-weight: bold; padding: 10px 24px; cursor: pointer;
-  background: #E2FFDE; color: #1E5E16;
-  border: 2px solid #38732F; border-radius: 5px; font-family: inherit;
-}
-.btn-confirm:hover { background: #c8f0c4; }
-.btn-skip {
-  font-size: 1em; font-weight: bold; padding: 10px 16px; cursor: pointer;
-  background: rgba(255,255,255,0.08); border: 1px solid #aaa;
-  color: #E2FFDE; border-radius: 5px; font-family: inherit;
-}
-.btn-skip:hover { background: rgba(255,255,255,0.18); }
-.btn-sep { width: 14px; flex-shrink: 0; }
+#zoom img { width: 98vw; height: 98vh; object-fit: contain; }
 </style>
 </head>
 <body>
 
 <div class="overlay"></div>
 
-<!-- Help overlay -->
-<div id="help-overlay">
-  <div id="help-box">
-    <h2>Help</h2>
-    <p><strong>Draw a box:</strong> Click and drag over each dog. Draw one box per dog.</p>
-    <p><strong>Delete a box:</strong> Click the red X on the box.</p>
-    <p>When done, click <strong>Confirm</strong>. If there are no dogs, click <strong>No dogs</strong>. If unsure, click <strong>Skip</strong>.</p>
-    <p>Only label domestic dogs -- wolves, foxes, lions, horses etc. are not dogs.</p>
-    <h3>Keyboard shortcuts</h3>
-    <table>
-      <tr><td><b>→ / Enter</b></td><td>Confirm and advance</td></tr>
-      <tr><td><b>↓ / N</b></td><td>Not a vase</td></tr>
-      <tr><td><b>↑ / U</b></td><td>Uncertain</td></tr>
-      <tr><td><b>← / Backspace</b></td><td>Go back</td></tr>
-      <tr><td><b>Z</b></td><td>Undo last box</td></tr>
-      <tr><td><b>?</b></td><td>Show / hide this help</td></tr>
-    </table>
-    <button onclick="closeHelp()">Close</button>
-  </div>
-</div>
-
-<!-- Zoom overlay -->
-<div id="zoom-overlay" onclick="closeZoom()">
-  <img id="zoom-img" src="" alt="">
-</div>
-
-<!-- Start screen -->
-<div id="screen-start" class="plain-screen">
+<div id="screen-start">
   <h1>Vase Dog Annotator</h1>
-  <p id="manifest-status" class="info">Loading manifest.csv...</p>
-
-  <div id="session-prompt" class="session-box" style="display:none;">
-    <strong>Saved session found</strong> -- <span id="saved-count"></span> images annotated.<br><br>
-    <button id="btn-continue">Continue</button>
-    <button id="btn-startover">Start over</button>
-  </div>
-
-  <label>
-    <strong>Import previous annotations CSV</strong> (optional):<br>
-    <input id="import-file" type="file" accept=".csv">
-  </label>
-
-  <p><button id="btn-start" disabled>Start annotating</button></p>
-  <p id="start-err" class="err"></p>
+  <form id="start-form">
+    <label for="name">Your name</label>
+    <input id="name" maxlength="40" autocomplete="nickname" required>
+    <button id="btn-start" disabled>Start</button>
+  </form>
+  <p id="status">Loading...</p>
 </div>
 
-<!-- Label screen -->
-<div id="screen-label">
+<div id="screen-label" hidden>
   <div id="top-bar">
-    <button onclick="toggleHelp()">?</button>
-    <span id="progress-text"></span>
-    <span id="prev-label"></span>
-    <a id="record-link" href="#" target="_blank" rel="noopener" style="display:none; color:#c8f0c4; font-size:.9em;">View record ↗</a>
-    <button id="btn-export-mid">Export CSV</button>
+    <div id="top-row">
+      <span id="progress-text"></span>
+      <span id="conn"></span>
+      <a id="record-link" target="_blank" rel="noopener">View record ↗</a>
+      <button id="btn-export">Export CSV</button>
+      <button id="btn-leave">Switch user</button>
+    </div>
+    <div id="bar"><div id="bar-fill"></div></div>
+    <div id="people"></div>
   </div>
 
   <div id="img-area">
-    <img id="main-img" src="" alt="Vase image">
-    <canvas id="box-canvas"></canvas>
-    <div id="img-error">
-      <p>Image failed to load.</p>
+    <img id="main-img" alt="Vase">
+    <div id="message" hidden>
+      <p id="message-text"></p>
       <button id="btn-retry">Retry</button>
-      <button id="btn-broken">Mark broken and continue</button>
+      <button id="btn-skip">Skip</button>
     </div>
   </div>
 
+  <div id="question">Is there a dog?</div>
   <div id="btn-bar">
-    <button class="btn-nav" id="btn-back">&#8592; Back</button>
-    <div class="btn-sep"></div>
-    <span id="box-count">No boxes drawn</span>
-    <button class="btn-action" id="btn-undo">Undo (Z)</button>
-    <div class="btn-sep"></div>
-    <button class="btn-action" id="btn-nodog">&#8595; Not a vase</button>
-    <button class="btn-confirm" id="btn-confirm">&#8594; Confirm</button>
-    <button class="btn-skip" id="btn-skip">&#8593; Uncertain</button>
+    <button id="btn-back" title="Backspace">Back</button>
+    <button id="btn-no" title="N or ←">No</button>
+    <button id="btn-yes" title="Y or →">Yes</button>
+  </div>
+  <div id="category-panel" hidden>
+    <div id="categories"></div>
+    <form id="new-category-form">
+      <input id="new-category" maxlength="30" placeholder="New category" aria-label="New category" autocomplete="off">
+      <button>Add</button>
+    </form>
   </div>
 </div>
 
-<!-- Done screen -->
-<div id="screen-done" class="plain-screen" style="display:none;">
-  <h2>All images annotated!</h2>
-  <div id="summary" style="margin:16px 0;"></div>
-  <button id="btn-export-done">Export CSV</button>
-</div>
+<div id="zoom" hidden><img id="zoom-img" alt="Vase, enlarged"></div>
 
-<script>
-const STORAGE_KEY = 'vase_dog_bbox_v1';
+<script type="module">
+// Address of the Firebase Realtime Database (see README.md in this folder).
+const DATABASE_URL = 'https://annotator-e4c7a-default-rtdb.firebaseio.com';
 
-let items = [];
-let labels = {}; // guid → {status, boxes:[{x,y,w,h}], timestamp}  (x,y = top-left, normalized)
-let currentIndex = 0;
-let errActive = false;
-let imgLoaded = false;
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const NAME_KEY = 'vase_dog_name';
+const BASE_CATEGORIES = ['neutral', 'playing', 'hunting'];
 
-let isDrawing = false;
-let drawStart = null;   // canvas px coords
-let drawCurrent = null;
-let currentBoxes = []; // boxes for the image being edited
+const $ = id => document.getElementById(id);
 
-const DEL_SIZE = 20; // px size of the delete button on each box
+let fb;               // Firebase database functions
+let db;
+let items = [];       // manifest rows
+let byGuid = new Map();
+let labels = {};      // guid → annotator id → {dog, category (if dog), name, ts}
+let added = {};       // category id → name, for categories annotators added
+let presence = {};    // session id → {who, name, viewing}
+let me = null;        // {id, name}
+let presenceRef = null;
+let trail = [];       // guids visited, oldest first
+let pos = 0;          // index into trail
+let current = null;   // guid on screen, null when nothing is left
+let imgReady = false;
+let picking = false;  // answered yes, choosing a category
+let connected = false;
+let unsaved = 0;
+const skipped = new Set();
 
 // ── Utilities ────────────────────────────────────────────────────────────────
 
@@ -267,541 +184,318 @@ function hashStr(s) {
   return h >>> 0;
 }
 
-function parseCSV(text) {
-  const rows = [];
-  let i = 0, n = text.length;
-  while (i < n) {
-    const row = [];
-    while (true) {
-      let field = '';
-      if (i < n && text[i] === '"') {
-        i++;
-        while (i < n) {
-          if (text[i] === '"') {
-            if (i + 1 < n && text[i+1] === '"') { field += '"'; i += 2; }
-            else { i++; break; }
-          } else { field += text[i++]; }
-        }
-      } else {
-        while (i < n && text[i] !== ',' && text[i] !== '\n' && text[i] !== '\r') field += text[i++];
-      }
-      row.push(field);
-      if (i >= n || text[i] === '\n' || text[i] === '\r') {
-        if (i < n && text[i] === '\r') i++;
-        if (i < n && text[i] === '\n') i++;
-        break;
-      }
-      i++;
-    }
-    if (!(row.length === 1 && row[0] === '')) rows.push(row);
+// The manifest has no quoted fields.
+function parseManifest(text) {
+  const [head, ...lines] = text.trim().split(/\r?\n/);
+  const cols = head.split(',');
+  return lines.map(line => Object.fromEntries(line.split(',').map((v, i) => [cols[i], v])))
+    .filter(row => row.guid && row.image_url);
+}
+
+// Database keys cannot contain . # $ [ ] / or control characters.
+function nameToId(name) {
+  return name.toLowerCase().replace(/[.#$\[\]\/\x00-\x1f\x7f]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// Built-in categories first, then added ones in alphabetical order.
+function allCategories() {
+  return [...BASE_CATEGORIES, ...Object.values(added).filter(c => !BASE_CATEGORIES.includes(c)).sort()];
+}
+
+function csvField(v) {
+  let s = String(v ?? '');
+  if (/^[=+\-@]/.test(s)) s = "'" + s;   // keep spreadsheets from reading names as formulas
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function myLabel(guid) { return me && labels[guid] ? labels[guid][me.id] : undefined; }
+
+function setStatus(text, isError) {
+  $('status').textContent = text;
+  $('status').className = isError ? 'err' : '';
+}
+
+// ── Queue ────────────────────────────────────────────────────────────────────
+
+// Next image for this annotator: one they have not answered, preferring images
+// with the fewest answers and ones nobody else has open right now.
+function pickNext() {
+  const busy = new Set(Object.values(presence).filter(p => p.who !== me.id).map(p => p.viewing));
+  let best = null, bestScore = Infinity;
+  for (const { guid } of items) {
+    if (guid === current || skipped.has(guid) || myLabel(guid)) continue;
+    const score = Object.keys(labels[guid] || {}).length * 2 + (busy.has(guid) ? 1 : 0);
+    if (score < bestScore) { best = guid; bestScore = score; }
   }
-  return rows;
+  return best;
 }
 
-function csvToObjects(text) {
-  const rows = parseCSV(text);
-  if (rows.length < 2) return [];
-  const headers = rows[0].map(h => h.trim());
-  return rows.slice(1).map(row => {
-    const obj = {};
-    headers.forEach((h, i) => { obj[h] = row[i] !== undefined ? row[i] : ''; });
-    return obj;
-  });
-}
+// ── Display ──────────────────────────────────────────────────────────────────
 
-function esc(v) {
-  const s = v == null ? '' : String(v);
-  return (s.includes(',') || s.includes('"') || s.includes('\n') || s.includes('\r'))
-    ? '"' + s.replace(/"/g, '""') + '"' : s;
-}
-
-// ── CSV export ────────────────────────────────────────────────────────────────
-
-function buildExportCSV() {
-  const lines = ['guid,status,box_index,x_center,y_center,width,height,timestamp,record_uri'];
-  for (const item of items) {
-    const lb = labels[item.guid];
-    if (!lb) continue;
-    if (lb.status === 'annotated' && lb.boxes && lb.boxes.length > 0) {
-      lb.boxes.forEach((box, i) => {
-        lines.push([
-          item.guid, lb.status, i,
-          (box.x + box.w / 2).toFixed(6),
-          (box.y + box.h / 2).toFixed(6),
-          box.w.toFixed(6),
-          box.h.toFixed(6),
-          lb.timestamp || '',
-          item.record_uri || ''
-        ].map(esc).join(','));
-      });
-    } else {
-      lines.push([
-        item.guid, lb.status, '', '', '', '', '',
-        lb.timestamp || '', item.record_uri || ''
-      ].map(esc).join(','));
-    }
+function show(guid) {
+  current = guid;
+  imgReady = false;
+  picking = myLabel(guid)?.dog === true;
+  $('new-category').value = '';
+  const img = $('main-img');
+  $('message').hidden = true;
+  img.hidden = !guid;
+  if (guid) {
+    img.classList.add('loading');
+    img.src = byGuid.get(guid).image_url;
+    $('record-link').href = byGuid.get(guid).record_uri;
+  } else {
+    img.removeAttribute('src');
+    showMessage('You have answered every image.', false);
   }
-  return lines.join('\r\n');
+  $('record-link').hidden = !guid;
+  publishPresence();
+  renderButtons();
+}
+
+function showMessage(text, canRetry) {
+  $('message-text').textContent = text;
+  $('btn-retry').hidden = $('btn-skip').hidden = !canRetry;
+  $('message').hidden = false;
+}
+
+function renderButtons() {
+  const answer = current ? myLabel(current) : undefined;
+  $('btn-yes').disabled = $('btn-no').disabled = !imgReady;
+  $('btn-yes').classList.toggle('chosen', picking);
+  $('btn-no').classList.toggle('chosen', !picking && answer?.dog === false);
+  $('btn-back').disabled = pos === 0 && !(picking && !answer);
+  $('category-panel').hidden = !picking;
+  $('question').textContent = picking ? 'Which category?' : 'Is there a dog?';
+  renderCategories();
+}
+
+function renderCategories() {
+  const chosen = current ? myLabel(current)?.category : undefined;
+  $('categories').replaceChildren(...allCategories().map((category, i) => {
+    const el = document.createElement('button');
+    el.textContent = category;
+    el.disabled = !imgReady;
+    el.className = category === chosen ? 'chosen' : '';
+    if (i < 9) el.title = String(i + 1);
+    el.onclick = () => answer(true, category);
+    return el;
+  }));
+}
+
+function renderProgress() {
+  const people = new Map();   // id → {name, count, online}
+  const person = (id, name) => {
+    if (!people.has(id)) people.set(id, { name, count: 0, online: false });
+    return people.get(id);
+  };
+  person(me.id, me.name);
+  let done = 0;
+  for (const { guid } of items) {
+    const answers = Object.entries(labels[guid] || {});
+    if (answers.length) done++;
+    for (const [id, a] of answers) person(id, a.name).count++;
+  }
+  for (const p of Object.values(presence)) person(p.who, p.name).online = true;
+
+  $('progress-text').textContent = done + ' / ' + items.length + ' images labelled';
+  $('bar-fill').style.width = (items.length ? 100 * done / items.length : 0) + '%';
+
+  const sorted = [...people].sort((a, b) => b[1].count - a[1].count);
+  $('people').replaceChildren(...sorted.map(([id, p]) => {
+    const el = document.createElement('span');
+    el.className = 'person' + (p.online ? ' online' : '') + (id === me.id ? ' me' : '');
+    el.textContent = p.name + ': ' + p.count;
+    return el;
+  }));
+}
+
+function renderConnection() {
+  const el = $('conn');
+  el.textContent = !connected ? 'Offline' + (unsaved ? ', ' + unsaved + ' unsaved' : '')
+    : unsaved ? 'Saving...' : 'Saved';
+  el.className = connected ? '' : 'off';
+}
+
+// ── Actions ──────────────────────────────────────────────────────────────────
+
+function sayYes() {
+  if (!me || !current || !imgReady) return;
+  picking = true;
+  renderButtons();
+}
+
+function addCategory(text) {
+  const name = text.toLowerCase().replace(/\s+/g, ' ').trim();
+  const id = nameToId(name);
+  if (!id) return;
+  $('new-category').value = '';
+  if (allCategories().some(c => nameToId(c) === id)) return;
+  fb.set(fb.ref(db, `categories/${id}`), name)
+    .catch(err => alert('That category was not added: ' + err.message));
+}
+
+// An answer is saved on "No", or on choosing a category after "Yes".
+function answer(dog, category) {
+  if (!me || !current || !imgReady) return;
+  const guid = current;
+  unsaved++;
+  fb.set(fb.ref(db, `labels/${guid}/${me.id}`), { dog, ...(dog && { category }), name: me.name, ts: fb.serverTimestamp() })
+    .catch(err => alert('That answer was not saved: ' + err.message))
+    .finally(() => { unsaved--; renderConnection(); });
+  renderConnection();
+  advance();
+}
+
+function advance() {
+  if (pos < trail.length - 1) { show(trail[++pos]); return; }
+  const next = pickNext();
+  if (current) pos = trail.push(next) - 1;
+  else trail[pos] = next;
+  show(next);
+}
+
+function goBack() {
+  // From an unsaved "yes", Back returns to the yes/no question.
+  if (picking && !myLabel(current)) { picking = false; renderButtons(); return; }
+  if (pos > 0) show(trail[--pos]);
 }
 
 function exportCSV() {
-  const date = new Date().toISOString().slice(0, 10);
-  const blob = new Blob([buildExportCSV()], { type: 'text/csv' });
+  const lines = ['guid,annotator,dog,category,timestamp,record_uri'];
+  for (const item of items) {
+    for (const a of Object.values(labels[item.guid] || {})) {
+      lines.push([item.guid, a.name, a.dog ? 'yes' : 'no', a.category, new Date(a.ts).toISOString(), item.record_uri]
+        .map(csvField).join(','));
+    }
+  }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'annotations_' + date + '.csv';
+  a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }));
+  a.download = 'dog_labels_' + new Date().toISOString().slice(0, 10) + '.csv';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-// ── LocalStorage ─────────────────────────────────────────────────────────────
+// ── Session ──────────────────────────────────────────────────────────────────
 
-function lsSave() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ labels, currentIndex })); } catch (_) {}
-}
-function lsLoad() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (_) { return null; }
-}
-function lsClear() {
-  try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+function publishPresence() {
+  if (!presenceRef || !connected) return;
+  fb.set(presenceRef, { who: me.id, name: me.name, viewing: current || '' }).catch(() => {});
 }
 
-// ── Screen management ─────────────────────────────────────────────────────────
+function join(name) {
+  const id = nameToId(name);
+  if (!id) { setStatus('Enter a name.', true); return; }
+  $('btn-start').disabled = true;
+  setStatus('Connecting...');
 
-function showScreen(id) {
-  document.getElementById('screen-start').style.display = 'none';
-  const labelEl = document.getElementById('screen-label');
-  labelEl.style.display = 'none';
-  labelEl.classList.remove('active');
-  document.getElementById('screen-done').style.display = 'none';
-  if (id === 'screen-label') {
-    labelEl.style.display = 'flex';
-    labelEl.classList.add('active');
-    resizeCanvas();
-  } else {
-    document.getElementById(id).style.display = '';
-  }
-}
+  let started = false;
+  const slow = setTimeout(() => setStatus('Still connecting. Check your internet connection.', true), 8000);
 
-function toggleHelp() { document.getElementById('help-overlay').classList.toggle('on'); }
-function closeHelp()  { document.getElementById('help-overlay').classList.remove('on'); }
-function closeZoom()  { document.getElementById('zoom-overlay').classList.remove('on'); }
-
-// ── Canvas ────────────────────────────────────────────────────────────────────
-
-function canvas() { return document.getElementById('box-canvas'); }
-
-function resizeCanvas() {
-  const area = document.getElementById('img-area');
-  const c = canvas();
-  c.width  = area.clientWidth;
-  c.height = area.clientHeight;
-  redraw();
-}
-
-// Returns the displayed image bounds within the canvas (accounts for letterboxing from object-fit:contain)
-function imgBounds() {
-  const c = canvas();
-  const img = document.getElementById('main-img');
-  if (!imgLoaded || !img.naturalWidth || !img.naturalHeight) return null;
-  const scale = Math.min(c.width / img.naturalWidth, c.height / img.naturalHeight);
-  const dw = img.naturalWidth  * scale;
-  const dh = img.naturalHeight * scale;
-  const ox = (c.width  - dw) / 2;
-  const oy = (c.height - dh) / 2;
-  return { ox, oy, dw, dh };
-}
-
-// Canvas pixel coords → normalized image coords [0,1]
-function toNorm(cx, cy) {
-  const b = imgBounds();
-  if (!b) return null;
-  return {
-    x: Math.max(0, Math.min(1, (cx - b.ox) / b.dw)),
-    y: Math.max(0, Math.min(1, (cy - b.oy) / b.dh))
-  };
-}
-
-// Get mouse/touch position in canvas pixel space
-function evtPos(e) {
-  const c = canvas();
-  const r = c.getBoundingClientRect();
-  const sx = c.width  / r.width;
-  const sy = c.height / r.height;
-  const src = e.touches ? e.touches[0] : e;
-  return {
-    x: (src.clientX - r.left) * sx,
-    y: (src.clientY - r.top)  * sy
-  };
-}
-
-// Top-right corner of box in canvas coords → delete button rect
-function delBtn(box) {
-  const b = imgBounds();
-  if (!b) return null;
-  return {
-    x: b.ox + (box.x + box.w) * b.dw - DEL_SIZE,
-    y: b.oy + box.y * b.dh,
-    s: DEL_SIZE
-  };
-}
-
-function hitDel(cx, cy, box) {
-  const d = delBtn(box);
-  return d && cx >= d.x && cx <= d.x + d.s && cy >= d.y && cy <= d.y + d.s;
-}
-
-function redraw() {
-  const c = canvas();
-  const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, c.width, c.height);
-  const b = imgBounds();
-  if (!b) return;
-
-  currentBoxes.forEach((box, i) => {
-    const x1 = b.ox + box.x * b.dw;
-    const y1 = b.oy + box.y * b.dh;
-    const bw = box.w * b.dw;
-    const bh = box.h * b.dh;
-
-    // Fill
-    ctx.fillStyle = 'rgba(226,255,222,0.08)';
-    ctx.fillRect(x1, y1, bw, bh);
-    // Border
-    ctx.strokeStyle = '#E2FFDE';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x1, y1, bw, bh);
-    // Label background + text
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    ctx.fillRect(x1 + 2, y1 + 2, 58, 18);
-    ctx.fillStyle = '#E2FFDE';
-    ctx.font = 'bold 13px "Comic Sans MS", sans-serif';
-    ctx.fillText('Dog ' + (i + 1), x1 + 5, y1 + 15);
-    // Delete button
-    const d = delBtn(box);
-    if (d) {
-      ctx.fillStyle = '#bb2222';
-      ctx.fillRect(d.x, d.y, d.s, d.s);
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 15px sans-serif';
-      ctx.fillText('×', d.x + 4, d.y + 14);
+  fb.onValue(fb.ref(db, 'labels'), snap => {
+    labels = snap.val() || {};
+    if (!started) {
+      started = true;
+      clearTimeout(slow);
+      me = { id, name: name.trim() };
+      localStorage.setItem(NAME_KEY, me.name);
+      startLabelling();
     }
+    renderProgress();
+    renderButtons();
+  }, () => {
+    clearTimeout(slow);
+    setStatus('The database refused the connection. Check its rules.', true);
+    $('btn-start').disabled = false;
   });
-
-  // In-progress box
-  if (isDrawing && drawStart && drawCurrent) {
-    const x1 = Math.min(drawStart.x, drawCurrent.x);
-    const y1 = Math.min(drawStart.y, drawCurrent.y);
-    const bw = Math.abs(drawCurrent.x - drawStart.x);
-    const bh = Math.abs(drawCurrent.y - drawStart.y);
-    ctx.strokeStyle = '#ffff66';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 3]);
-    ctx.strokeRect(x1, y1, bw, bh);
-    ctx.setLineDash([]);
-  }
 }
 
-function updateCount() {
-  const n = currentBoxes.length;
-  document.getElementById('box-count').textContent =
-    n === 0 ? 'No boxes drawn' : n === 1 ? '1 dog drawn' : n + ' dogs drawn';
+function startLabelling() {
+  $('screen-start').hidden = true;
+  $('screen-label').hidden = false;
+
+  // Earlier answers come first in the trail so Back works across visits.
+  trail = items.map(i => i.guid).filter(myLabel).sort((a, b) => myLabel(a).ts - myLabel(b).ts);
+  const first = pickNext();
+  pos = trail.push(first) - 1;
+  show(first);
+
+  presenceRef = fb.push(fb.ref(db, 'presence'));
+  fb.onValue(fb.ref(db, 'presence'), snap => {
+    presence = snap.val() || {};
+    renderProgress();
+  });
+  fb.onValue(fb.ref(db, 'categories'), snap => {
+    added = snap.val() || {};
+    renderCategories();
+  });
+  fb.onValue(fb.ref(db, '.info/connected'), snap => {
+    connected = snap.val() === true;
+    if (connected) fb.onDisconnect(presenceRef).remove().then(publishPresence);
+    renderConnection();
+  });
 }
 
-function undoLast() {
-  if (currentBoxes.length) { currentBoxes.pop(); updateCount(); redraw(); }
-}
+// ── Init ─────────────────────────────────────────────────────────────────────
 
-// ── Pointer events ────────────────────────────────────────────────────────────
+const img = $('main-img');
+img.onload = () => { imgReady = true; img.classList.remove('loading'); renderButtons(); };
+img.onerror = () => { if (current) { img.hidden = true; showMessage('Image failed to load.', true); } };
+img.onclick = () => { $('zoom-img').src = img.src; $('zoom').hidden = false; };
+$('zoom').onclick = () => { $('zoom').hidden = true; };
 
-function onDown(e) {
-  if (!imgLoaded) return;
+$('btn-yes').onclick = sayYes;
+$('btn-no').onclick = () => answer(false);
+$('btn-back').onclick = goBack;
+$('btn-retry').onclick = () => show(current);
+$('btn-skip').onclick = () => { skipped.add(current); advance(); };
+$('new-category-form').onsubmit = e => { e.preventDefault(); addCategory($('new-category').value); };
+$('btn-export').onclick = exportCSV;
+$('btn-leave').onclick = () => {
+  localStorage.removeItem(NAME_KEY);
+  location.reload();
+};
+
+document.addEventListener('keydown', e => {
+  if (!me || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!$('zoom').hidden) { if (e.key === 'Escape') $('zoom').hidden = true; return; }
+  if (e.target.tagName === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
+  const key = e.key.toLowerCase();
+  const category = picking && /^[1-9]$/.test(key) ? allCategories()[key - 1] : undefined;
+  if (category) answer(true, category);
+  else if (key === 'escape' && picking) { picking = false; renderButtons(); }
+  else if (key === 'y' || key === 'arrowright') sayYes();
+  else if (key === 'n' || key === 'arrowleft') answer(false);
+  else if (key === 'backspace') goBack();
+  else return;
   e.preventDefault();
-  const { x, y } = evtPos(e);
-  // Check delete buttons first
-  for (let i = currentBoxes.length - 1; i >= 0; i--) {
-    if (hitDel(x, y, currentBoxes[i])) {
-      currentBoxes.splice(i, 1);
-      updateCount();
-      redraw();
-      return;
-    }
-  }
-  isDrawing = true;
-  drawStart = { x, y };
-  drawCurrent = { x, y };
-}
-
-function onMove(e) {
-  if (!isDrawing) return;
-  e.preventDefault();
-  drawCurrent = evtPos(e);
-  redraw();
-}
-
-function onUp(e) {
-  if (!isDrawing) return;
-  e.preventDefault();
-  isDrawing = false;
-  const { x, y } = evtPos(e);
-  if (Math.abs(x - drawStart.x) >= 10 && Math.abs(y - drawStart.y) >= 10) {
-    const p1 = toNorm(Math.min(drawStart.x, x), Math.min(drawStart.y, y));
-    const p2 = toNorm(Math.max(drawStart.x, x), Math.max(drawStart.y, y));
-    if (p1 && p2) currentBoxes.push({ x: p1.x, y: p1.y, w: p2.x - p1.x, h: p2.y - p1.y });
-  }
-  drawStart = drawCurrent = null;
-  updateCount();
-  redraw();
-}
-
-// ── Image events ──────────────────────────────────────────────────────────────
-
-function onImgError() {
-  if (errActive) return;
-  errActive = true; imgLoaded = false;
-  document.getElementById('main-img').style.display   = 'none';
-  document.getElementById('box-canvas').style.display = 'none';
-  document.getElementById('img-error').style.display  = 'block';
-}
-
-function onImgLoad() {
-  errActive = false; imgLoaded = true;
-  document.getElementById('main-img').style.display   = 'block';
-  document.getElementById('box-canvas').style.display = 'block';
-  document.getElementById('img-error').style.display  = 'none';
-  resizeCanvas();
-}
-
-function retryImage() {
-  errActive = false; imgLoaded = false;
-  document.getElementById('img-error').style.display  = 'none';
-  document.getElementById('main-img').style.display   = 'block';
-  document.getElementById('box-canvas').style.display = 'block';
-  const url = items[currentIndex].image_url;
-  document.getElementById('main-img').src = url + (url.includes('?') ? '&' : '?') + '_r=' + Date.now();
-}
-
-// ── Manifest ──────────────────────────────────────────────────────────────────
-
-function processManifest(text) {
-  const seen = new Set(), arr = [];
-  for (const row of csvToObjects(text)) {
-    const g = row.guid, u = row.image_url;
-    if (!g || !u || seen.has(g)) continue;
-    seen.add(g);
-    arr.push({ guid: g, image_url: u, record_uri: row.record_uri || '' });
-  }
-  arr.sort((a, b) => hashStr(a.guid) - hashStr(b.guid));
-  items = arr;
-  return arr.length;
-}
-
-// ── Navigation ────────────────────────────────────────────────────────────────
-
-function loadItem(idx) {
-  currentIndex = idx;
-  errActive = false; imgLoaded = false;
-  isDrawing = false; drawStart = drawCurrent = null;
-  if (idx < 0 || idx >= items.length) { showDoneScreen(); return; }
-
-  const item = items[idx];
-  const existing = labels[item.guid];
-  currentBoxes = (existing && existing.boxes) ? existing.boxes.map(b => ({ ...b })) : [];
-  updateCount();
-
-  document.getElementById('main-img').style.display   = 'block';
-  document.getElementById('box-canvas').style.display = 'block';
-  document.getElementById('img-error').style.display  = 'none';
-  document.getElementById('main-img').src = item.image_url;
-
-  document.getElementById('progress-text').textContent = Object.keys(labels).length + ' / ' + items.length;
-  document.getElementById('prev-label').textContent = existing
-    ? (existing.status === 'annotated'
-        ? 'Previously: ' + (existing.boxes ? existing.boxes.length : 0) + ' box(es)'
-        : 'Previously: ' + existing.status)
-    : '';
-  document.getElementById('btn-back').disabled = idx === 0;
-  const rl = document.getElementById('record-link');
-  if (item.record_uri) { rl.href = item.record_uri; rl.style.display = ''; }
-  else { rl.style.display = 'none'; }
-
-  const ctx = canvas().getContext('2d');
-  ctx.clearRect(0, 0, canvas().width, canvas().height);
-  lsSave();
-}
-
-function doSave(status) {
-  labels[items[currentIndex].guid] = {
-    status,
-    boxes: status === 'annotated' ? currentBoxes.map(b => ({ ...b })) : [],
-    timestamp: new Date().toISOString()
-  };
-  errActive = false;
-  document.getElementById('img-error').style.display = 'none';
-  document.getElementById('main-img').style.display  = 'block';
-  document.getElementById('progress-text').textContent = Object.keys(labels).length + ' / ' + items.length;
-  lsSave();
-
-  const next = currentIndex + 1;
-  if (next < items.length) {
-    loadItem(next);
-  } else {
-    const unlabeled = items.findIndex(it => !labels[it.guid]);
-    if (unlabeled !== -1) { loadItem(unlabeled); return; }
-    const skipped = items.findIndex(it => labels[it.guid] && labels[it.guid].status === 'uncertain');
-    skipped !== -1 ? loadItem(skipped) : showDoneScreen();
-  }
-}
-
-function confirmAnnotation() {
-  doSave(currentBoxes.length > 0 ? 'annotated' : 'no_dog');
-}
-
-function noDogs() {
-  currentBoxes = [];
-  doSave('not_a_vase');
-}
-
-function goBack() {
-  if (currentIndex <= 0) return;
-  loadItem(currentIndex - 1);
-}
-
-function showDoneScreen() {
-  showScreen('screen-done');
-  const counts = {};
-  for (const lb of Object.values(labels)) counts[lb.status] = (counts[lb.status] || 0) + 1;
-  const totalBoxes = Object.values(labels).reduce((s, lb) => s + (lb.boxes ? lb.boxes.length : 0), 0);
-  let html = '<p><strong>' + Object.keys(labels).length + '</strong> annotated out of ' + items.length + ' total.</p>';
-  html += '<p>' + totalBoxes + ' bounding boxes drawn total.</p><ul>';
-  for (const [k, v] of Object.entries(counts)) html += '<li>' + k + ': ' + v + '</li>';
-  html += '</ul>';
-  document.getElementById('summary').innerHTML = html;
-}
-
-// ── Start screen ──────────────────────────────────────────────────────────────
-
-function startSession() {
-  if (!items.length) { document.getElementById('start-err').textContent = 'Manifest not loaded yet -- please wait.'; return; }
-  document.getElementById('start-err').textContent = '';
-  const f = document.getElementById('import-file').files[0];
-  if (f) {
-    const reader = new FileReader();
-    reader.onload = e => { mergeLabels(e.target.result); beginLabeling(); };
-    reader.readAsText(f);
-  } else {
-    beginLabeling();
-  }
-}
-
-function mergeLabels(csvText) {
-  try {
-    const byGuid = {};
-    for (const row of csvToObjects(csvText)) {
-      if (!row.guid || !row.status) continue;
-      if (!byGuid[row.guid]) byGuid[row.guid] = { status: row.status, boxes: [], timestamp: row.timestamp || '' };
-      if (row.status === 'annotated' && row.x_center !== '') {
-        const xc = parseFloat(row.x_center), yc = parseFloat(row.y_center);
-        const w  = parseFloat(row.width),    h  = parseFloat(row.height);
-        if (!isNaN(xc) && !isNaN(yc) && !isNaN(w) && !isNaN(h))
-          byGuid[row.guid].boxes.push({ x: xc - w / 2, y: yc - h / 2, w, h });
-      }
-    }
-    Object.assign(labels, byGuid);
-  } catch (e) { console.warn('Import failed:', e); }
-}
-
-function beginLabeling() {
-  showScreen('screen-label');
-  const first = items.findIndex(it => !labels[it.guid]);
-  first === -1 ? showDoneScreen() : loadItem(first);
-}
-
-function continueSession() {
-  const saved = lsLoad();
-  if (!saved) return;
-  if (!items.length) { document.getElementById('start-err').textContent = 'Manifest still loading -- please wait.'; return; }
-  labels = saved.labels || {};
-  beginLabeling();
-}
-
-function startOver() {
-  if (!confirm('Start over? All saved annotations in this browser will be deleted. Exported CSV files are not affected.')) return;
-  lsClear(); labels = {}; currentIndex = 0;
-  document.getElementById('session-prompt').style.display = 'none';
-}
-
-// ── Init ──────────────────────────────────────────────────────────────────────
-
-(function init() {
-  document.getElementById('btn-start').onclick      = startSession;
-  document.getElementById('btn-continue').onclick   = continueSession;
-  document.getElementById('btn-startover').onclick  = startOver;
-  document.getElementById('btn-retry').onclick      = retryImage;
-  document.getElementById('btn-broken').onclick     = () => doSave('broken');
-  document.getElementById('btn-back').onclick       = goBack;
-  document.getElementById('btn-undo').onclick       = undoLast;
-  document.getElementById('btn-nodog').onclick      = noDogs;
-  document.getElementById('btn-confirm').onclick    = confirmAnnotation;
-  document.getElementById('btn-skip').onclick       = () => doSave('uncertain');
-  document.getElementById('btn-export-mid').onclick  = exportCSV;
-  document.getElementById('btn-export-done').onclick = exportCSV;
-
-  const img = document.getElementById('main-img');
-  img.onerror = onImgError;
-  img.onload  = onImgLoad;
-
-  const c = canvas();
-  c.addEventListener('mousedown',  onDown);
-  c.addEventListener('mousemove',  onMove);
-  c.addEventListener('mouseup',    onUp);
-  c.addEventListener('mouseleave', () => { if (isDrawing) { isDrawing = false; drawStart = drawCurrent = null; redraw(); } });
-  c.addEventListener('touchstart', onDown, { passive: false });
-  c.addEventListener('touchmove',  onMove, { passive: false });
-  c.addEventListener('touchend',   onUp,   { passive: false });
-
-  new ResizeObserver(resizeCanvas).observe(document.getElementById('img-area'));
-
-  const saved = lsLoad();
-  if (saved && Object.keys(saved.labels || {}).length > 0) {
-    document.getElementById('saved-count').textContent = Object.keys(saved.labels).length;
-    document.getElementById('session-prompt').style.display = 'block';
-  }
-
-  fetch('manifest.csv')
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-    .then(text => {
-      const n = processManifest(text);
-      document.getElementById('manifest-status').textContent = 'Manifest loaded: ' + n + ' items.';
-      document.getElementById('btn-start').disabled = false;
-    })
-    .catch(err => {
-      document.getElementById('manifest-status').textContent =
-        'Could not load manifest.csv (' + err.message + '). Check the file is in the same folder as this page.';
-    });
-})();
-
-// ── Keyboard ──────────────────────────────────────────────────────────────────
-
-document.addEventListener('keydown', function(e) {
-  const helpOn  = document.getElementById('help-overlay').classList.contains('on');
-  const zoomOn  = document.getElementById('zoom-overlay').classList.contains('on');
-  const labelOn = document.getElementById('screen-label').classList.contains('active');
-
-  if (e.key === '?' || e.key === '/') { e.preventDefault(); toggleHelp(); return; }
-  if (e.key === 'Escape') {
-    if (helpOn) { closeHelp(); return; }
-    if (zoomOn) { closeZoom(); return; }
-    return;
-  }
-  if (helpOn || zoomOn || !labelOn) return;
-
-  if      (e.key === 'Enter' || e.key === 'ArrowRight')               { e.preventDefault(); confirmAnnotation(); }
-  else if (e.key === 'ArrowDown' || e.key === 'n' || e.key === 'N')  { e.preventDefault(); noDogs(); }
-  else if (e.key === 'ArrowUp'   || e.key === 'u' || e.key === 'U')  { e.preventDefault(); doSave('uncertain'); }
-  else if (e.key === 'z' || e.key === 'Z')                           { e.preventDefault(); undoLast(); }
-  else if (e.key === 'ArrowLeft' || e.key === 'Backspace')           { e.preventDefault(); goBack(); }
 });
+
+window.addEventListener('beforeunload', e => { if (unsaved) e.preventDefault(); });
+
+async function init() {
+  if (!DATABASE_URL) { setStatus('The shared database has not been set up yet.', true); return; }
+  const [app, database, manifest] = await Promise.all([
+    import(SDK + 'firebase-app.js'),
+    import(SDK + 'firebase-database.js'),
+    fetch('manifest.csv').then(r => { if (!r.ok) throw new Error('manifest.csv: HTTP ' + r.status); return r.text(); })
+  ]);
+  fb = database;
+  db = fb.getDatabase(app.initializeApp({ databaseURL: DATABASE_URL }));
+
+  // Each visitor gets the images in a different order.
+  const seed = Math.random().toString(36).slice(2);
+  items = parseManifest(manifest).sort((a, b) => hashStr(seed + a.guid) - hashStr(seed + b.guid));
+  byGuid = new Map(items.map(i => [i.guid, i]));
+
+  $('name').value = localStorage.getItem(NAME_KEY) || '';
+  $('start-form').onsubmit = e => { e.preventDefault(); join($('name').value); };
+  $('btn-start').disabled = false;
+  setStatus('');
+  if ($('name').value) join($('name').value);
+}
+
+init().catch(err => setStatus('Could not load: ' + err.message, true));
 </script>
 </body>
 </html>
