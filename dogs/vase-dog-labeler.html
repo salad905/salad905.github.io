@@ -74,10 +74,10 @@ button:disabled { opacity: 0.4; cursor: default; }
   display: flex; align-items: center; justify-content: center; gap: 12px;
   padding: 12px 10px; background: rgba(0,0,0,0.6); flex-shrink: 0;
 }
-#btn-no, #btn-yes { font-size: 1.2em; padding: 12px 0; width: min(180px, 34vw); }
+#btn-no, #btn-unsure, #btn-yes { font-size: 1.2em; padding: 12px 0; flex: 0 1 160px; }
 #btn-yes { background: #E2FFDE; color: #1E5E16; }
 #btn-yes:hover:not(:disabled) { background: #c8f0c4; }
-#btn-no.chosen, #btn-yes.chosen { outline: 3px solid #ffe066; }
+#btn-no.chosen, #btn-unsure.chosen, #btn-yes.chosen { outline: 3px solid #ffe066; }
 #category-panel { padding: 0 10px 12px; background: rgba(0,0,0,0.6); text-align: center; flex-shrink: 0; }
 #categories { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; max-height: 30vh; overflow-y: auto; padding: 4px; }
 #categories button.chosen { outline: 3px solid #ffe066; }
@@ -88,6 +88,18 @@ button:disabled { opacity: 0.4; cursor: default; }
 }
 #question { text-align: center; padding-top: 8px; background: rgba(0,0,0,0.6); font-weight: bold; color: #E2FFDE; }
 
+#keys {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 400;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+#keys-box { background: rgba(38,102,28,0.97); border-radius: 8px; padding: 20px 24px; }
+#keys-box h2 { color: #E2FFDE; font-size: 1.2em; margin-bottom: 10px; }
+#keys-box table { border-collapse: collapse; margin-bottom: 14px; }
+#keys-box td { padding: 4px 18px 4px 0; }
+kbd {
+  display: inline-block; min-width: 1.8em; text-align: center; padding: 1px 6px;
+  font-family: inherit; background: #E2FFDE; color: #1E5E16; border-radius: 4px;
+}
 #zoom {
   position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 300;
   display: flex; align-items: center; justify-content: center; cursor: zoom-out;
@@ -117,6 +129,7 @@ button:disabled { opacity: 0.4; cursor: default; }
       <a id="record-link" target="_blank" rel="noopener">View record ↗</a>
       <button id="btn-export">Export CSV</button>
       <button id="btn-leave">Switch user</button>
+      <button id="btn-keys" title="?">Shortcuts</button>
     </div>
     <div id="bar"><div id="bar-fill"></div></div>
     <div id="people"></div>
@@ -133,9 +146,10 @@ button:disabled { opacity: 0.4; cursor: default; }
 
   <div id="question">Is there a dog?</div>
   <div id="btn-bar">
-    <button id="btn-back" title="Backspace">Back</button>
-    <button id="btn-no" title="N or ←">No</button>
-    <button id="btn-yes" title="Y or →">Yes</button>
+    <button id="btn-back" title="↓">Back</button>
+    <button id="btn-no" title="←">No</button>
+    <button id="btn-unsure" title="↑">Not sure</button>
+    <button id="btn-yes" title="→">Yes</button>
   </div>
   <div id="category-panel" hidden>
     <div id="categories"></div>
@@ -143,6 +157,21 @@ button:disabled { opacity: 0.4; cursor: default; }
       <input id="new-category" maxlength="30" placeholder="New category" aria-label="New category" autocomplete="off">
       <button>Add</button>
     </form>
+  </div>
+</div>
+
+<div id="keys" hidden>
+  <div id="keys-box" role="dialog" aria-labelledby="keys-title">
+    <h2 id="keys-title">Keyboard shortcuts</h2>
+    <table>
+      <tr><td><kbd>→</kbd></td><td>Yes</td></tr>
+      <tr><td><kbd>←</kbd></td><td>No</td></tr>
+      <tr><td><kbd>↑</kbd></td><td>Not sure</td></tr>
+      <tr><td><kbd>1</kbd> – <kbd>9</kbd></td><td>Pick a category</td></tr>
+      <tr><td><kbd>↓</kbd></td><td>Back</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Show or hide shortcuts</td></tr>
+    </table>
+    <button id="btn-keys-close">Close</button>
   </div>
 </div>
 
@@ -155,6 +184,7 @@ const DATABASE_URL = 'https://annotator-e4c7a-default-rtdb.firebaseio.com';
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const NAME_KEY = 'vase_dog_name';
 const BASE_CATEGORIES = ['neutral', 'playing', 'hunting'];
+const UNSURE = 'not sure';                            // always the last category button
 
 const $ = id => document.getElementById(id);
 
@@ -162,7 +192,7 @@ let fb;               // Firebase database functions
 let db;
 let items = [];       // manifest rows
 let byGuid = new Map();
-let labels = {};      // guid → annotator id → {dog, category (if dog), name, ts}
+let labels = {};      // guid → annotator id → {dog: true | false | 'unsure', category (if true), name, ts}
 let added = {};       // category id → name, for categories annotators added
 let presence = {};    // session id → {who, name, viewing}
 let me = null;        // {id, name}
@@ -197,9 +227,14 @@ function nameToId(name) {
   return name.toLowerCase().replace(/[.#$\[\]\/\x00-\x1f\x7f]/g, '').replace(/\s+/g, ' ').trim();
 }
 
-// Built-in categories first, then added ones in alphabetical order.
+// Built-in categories first, then added ones in alphabetical order, then "not sure".
 function allCategories() {
-  return [...BASE_CATEGORIES, ...Object.values(added).filter(c => !BASE_CATEGORIES.includes(c)).sort()];
+  const fixed = [...BASE_CATEGORIES, UNSURE];
+  return [...BASE_CATEGORIES, ...Object.values(added).filter(c => !fixed.includes(c)).sort(), UNSURE];
+}
+
+function categoryKey(category, i) {
+  return category === UNSURE ? '↑' : i < 9 ? String(i + 1) : '';
 }
 
 function csvField(v) {
@@ -261,9 +296,10 @@ function showMessage(text, canRetry) {
 
 function renderButtons() {
   const answer = current ? myLabel(current) : undefined;
-  $('btn-yes').disabled = $('btn-no').disabled = !imgReady;
+  $('btn-yes').disabled = $('btn-no').disabled = $('btn-unsure').disabled = !imgReady;
   $('btn-yes').classList.toggle('chosen', picking);
   $('btn-no').classList.toggle('chosen', !picking && answer?.dog === false);
+  $('btn-unsure').classList.toggle('chosen', !picking && answer?.dog === 'unsure');
   $('btn-back').disabled = pos === 0 && !(picking && !answer);
   $('category-panel').hidden = !picking;
   $('question').textContent = picking ? 'Which category?' : 'Is there a dog?';
@@ -275,9 +311,14 @@ function renderCategories() {
   $('categories').replaceChildren(...allCategories().map((category, i) => {
     const el = document.createElement('button');
     el.textContent = category;
+    const key = categoryKey(category, i);
+    if (key) {
+      const hint = document.createElement('kbd');
+      hint.textContent = key;
+      el.prepend(hint, ' ');
+    }
     el.disabled = !imgReady;
     el.className = category === chosen ? 'chosen' : '';
-    if (i < 9) el.title = String(i + 1);
     el.onclick = () => answer(true, category);
     return el;
   }));
@@ -335,12 +376,12 @@ function addCategory(text) {
     .catch(err => alert('That category was not added: ' + err.message));
 }
 
-// An answer is saved on "No", or on choosing a category after "Yes".
+// An answer is saved on "No" or "Not sure", or on choosing a category after "Yes".
 function answer(dog, category) {
   if (!me || !current || !imgReady) return;
   const guid = current;
   unsaved++;
-  fb.set(fb.ref(db, `labels/${guid}/${me.id}`), { dog, ...(dog && { category }), name: me.name, ts: fb.serverTimestamp() })
+  fb.set(fb.ref(db, `labels/${guid}/${me.id}`), { dog, ...(dog === true && { category }), name: me.name, ts: fb.serverTimestamp() })
     .catch(err => alert('That answer was not saved: ' + err.message))
     .finally(() => { unsaved--; renderConnection(); });
   renderConnection();
@@ -365,7 +406,7 @@ function exportCSV() {
   const lines = ['guid,annotator,dog,category,timestamp,record_uri'];
   for (const item of items) {
     for (const a of Object.values(labels[item.guid] || {})) {
-      lines.push([item.guid, a.name, a.dog ? 'yes' : 'no', a.category, new Date(a.ts).toISOString(), item.record_uri]
+      lines.push([item.guid, a.name, a.dog === 'unsure' ? UNSURE : a.dog ? 'yes' : 'no', a.category, new Date(a.ts).toISOString(), item.record_uri]
         .map(csvField).join(','));
     }
   }
@@ -446,11 +487,19 @@ $('zoom').onclick = () => { $('zoom').hidden = true; };
 
 $('btn-yes').onclick = sayYes;
 $('btn-no').onclick = () => answer(false);
+$('btn-unsure').onclick = () => answer('unsure');
 $('btn-back').onclick = goBack;
 $('btn-retry').onclick = () => show(current);
 $('btn-skip').onclick = () => { skipped.add(current); advance(); };
-$('new-category-form').onsubmit = e => { e.preventDefault(); addCategory($('new-category').value); };
+$('new-category-form').onsubmit = e => {
+  e.preventDefault();
+  addCategory($('new-category').value);
+  document.activeElement.blur();   // so the new button's shortcut works straight away
+};
 $('btn-export').onclick = exportCSV;
+const toggleKeys = () => { $('keys').hidden = !$('keys').hidden; document.activeElement.blur(); };
+$('btn-keys').onclick = $('btn-keys-close').onclick = toggleKeys;
+$('keys').onclick = e => { if (e.target === $('keys')) toggleKeys(); };
 $('btn-leave').onclick = () => {
   localStorage.removeItem(NAME_KEY);
   location.reload();
@@ -458,15 +507,18 @@ $('btn-leave').onclick = () => {
 
 document.addEventListener('keydown', e => {
   if (!me || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (!$('zoom').hidden) { if (e.key === 'Escape') $('zoom').hidden = true; return; }
-  if (e.target.tagName === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
-  const key = e.key.toLowerCase();
-  const category = picking && /^[1-9]$/.test(key) ? allCategories()[key - 1] : undefined;
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === '?') { e.preventDefault(); toggleKeys(); return; }
+  if (!$('keys').hidden || !$('zoom').hidden) return;
+  const category = !picking ? undefined
+    : e.key === 'ArrowUp' ? UNSURE
+    : /^[1-9]$/.test(e.key) ? allCategories().filter(c => c !== UNSURE)[e.key - 1]
+    : undefined;
   if (category) answer(true, category);
-  else if (key === 'escape' && picking) { picking = false; renderButtons(); }
-  else if (key === 'y' || key === 'arrowright') sayYes();
-  else if (key === 'n' || key === 'arrowleft') answer(false);
-  else if (key === 'backspace') goBack();
+  else if (e.key === 'ArrowRight') sayYes();
+  else if (e.key === 'ArrowLeft') answer(false);
+  else if (e.key === 'ArrowUp') answer('unsure');
+  else if (e.key === 'ArrowDown') goBack();
   else return;
   e.preventDefault();
 });
