@@ -107,10 +107,10 @@ kbd {
 #ov-bar .grow { flex: 1; }
 #ov-grid {
   flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 6px; align-content: start;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); grid-auto-rows: 180px;
 }
-#ov-grid button { padding: 0; border: 4px solid #555; background: #111; aspect-ratio: 1; position: relative; overflow: hidden; }
-#ov-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#ov-grid button { padding: 0; border: 4px solid #555; background: #111; position: relative; overflow: hidden; min-width: 0; }
+#ov-grid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 #ov-grid .yes { border-color: #7dff6a; }
 #ov-grid .no { border-color: #ff7a7a; }
 #ov-grid .unsure { border-color: #ffe066; }
@@ -380,7 +380,8 @@ function renderOverview() {
     el.title = ovClass(myLabel(item.guid)) === 'todo' ? 'Not answered' : 'Answered';
     const img = document.createElement('img');
     img.loading = 'lazy';
-    img.src = item.image_url;
+    img.decoding = 'async';
+    img.src = item.image_url.replace(/^images\//, 'thumbs/');
     img.alt = '';
     el.append(img);
     el.onclick = () => { $('overview').hidden = true; jumpTo(item.guid); };
