@@ -45,7 +45,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 #conn { font-size: .85em; color: #c8f0c4; }
 #conn.off { color: #ffbbbb; }
 #record-link { color: #c8f0c4; font-size: .9em; }
-#btn-export { margin-left: auto; }
+#btn-overview { margin-left: auto; }
 #bar { height: 8px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; margin: 8px 0; }
 #bar-fill { height: 100%; width: 0; background: #E2FFDE; transition: width .3s; }
 #people { display: flex; gap: 6px; flex-wrap: wrap; max-height: 62px; overflow-y: auto; }
@@ -97,6 +97,24 @@ kbd {
   display: flex; align-items: center; justify-content: center; cursor: zoom-out;
 }
 #zoom img { width: 98vw; height: 98vh; object-fit: contain; }
+
+#overview {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 350;
+  display: flex; flex-direction: column; padding: 14px; gap: 10px;
+}
+#ov-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+#ov-bar button.on { outline: 3px solid #ffe066; }
+#ov-bar .grow { flex: 1; }
+#ov-grid {
+  flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 6px; align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+}
+#ov-grid button { padding: 0; border: 4px solid #555; background: #111; aspect-ratio: 1; position: relative; overflow: hidden; }
+#ov-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#ov-grid .yes { border-color: #7dff6a; }
+#ov-grid .no { border-color: #ff7a7a; }
+#ov-grid .unsure { border-color: #ffe066; }
+#ov-grid .here::after { content: '●'; position: absolute; top: 2px; right: 6px; color: #fff; text-shadow: 0 0 3px #000; }
 </style>
 </head>
 <body>
@@ -118,7 +136,8 @@ kbd {
     <div id="top-row">
       <span id="progress-text"></span>
       <span id="conn"></span>
-      <a id="record-link" target="_blank" rel="noopener">View record ↗</a>
+      <a id="record-link" target="_blank" rel="noopener">View source ↗</a>
+      <button id="btn-overview">Overview</button>
       <button id="btn-export">Export CSV</button>
       <button id="btn-leave">Switch user</button>
       <button id="btn-keys" title="?">Shortcuts</button>
@@ -157,6 +176,20 @@ kbd {
     </table>
     <button id="btn-keys-close">Close</button>
   </div>
+</div>
+
+<div id="overview" hidden>
+  <div id="ov-bar">
+    <button data-f="all">All</button>
+    <button data-f="todo">Not answered</button>
+    <button data-f="yes">Yes</button>
+    <button data-f="no">No</button>
+    <button data-f="unsure">Not sure</button>
+    <span id="ov-count"></span>
+    <span class="grow"></span>
+    <button id="btn-ov-close">Close</button>
+  </div>
+  <div id="ov-grid"></div>
 </div>
 
 <div id="zoom" hidden><img id="zoom-img" alt="Vase, enlarged"></div>
@@ -332,6 +365,38 @@ function goBack() {
   if (pos > 0) show(trail[--pos]);
 }
 
+// ── Overview ─────────────────────────────────────────────────────────────────
+
+let ovFilter = 'all';
+const ovClass = a => !a ? 'todo' : a.dog === true ? 'yes' : a.dog === false ? 'no' : 'unsure';
+
+function renderOverview() {
+  for (const b of document.querySelectorAll('#ov-bar [data-f]')) b.classList.toggle('on', b.dataset.f === ovFilter);
+  const shown = items.filter(i => ovFilter === 'all' || ovClass(myLabel(i.guid)) === ovFilter);
+  $('ov-count').textContent = shown.length + ' of ' + items.length;
+  $('ov-grid').replaceChildren(...shown.map(item => {
+    const el = document.createElement('button');
+    el.className = ovClass(myLabel(item.guid)) + (item.guid === current ? ' here' : '');
+    el.title = ovClass(myLabel(item.guid)) === 'todo' ? 'Not answered' : 'Answered';
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.src = item.image_url;
+    img.alt = '';
+    el.append(img);
+    el.onclick = () => { $('overview').hidden = true; jumpTo(item.guid); };
+    return el;
+  }));
+}
+
+function openOverview() { renderOverview(); $('overview').hidden = false; document.activeElement.blur(); }
+
+// Go to any image; Back then returns to where you were.
+function jumpTo(guid) {
+  if (guid === current) return;
+  trail.splice(pos + 1, 0, guid);
+  show(trail[++pos]);
+}
+
 function exportCSV() {
   const lines = ['guid,annotator,dog,timestamp,record_uri'];
   for (const item of items) {
@@ -417,6 +482,9 @@ $('btn-unsure').onclick = () => answer('unsure');
 $('btn-back').onclick = goBack;
 $('btn-retry').onclick = () => show(current);
 $('btn-skip').onclick = () => { skipped.add(current); advance(); };
+$('btn-overview').onclick = openOverview;
+$('btn-ov-close').onclick = () => { $('overview').hidden = true; };
+for (const b of document.querySelectorAll('#ov-bar [data-f]')) b.onclick = () => { ovFilter = b.dataset.f; renderOverview(); };
 $('btn-export').onclick = exportCSV;
 const toggleKeys = () => { $('keys').hidden = !$('keys').hidden; document.activeElement.blur(); };
 $('btn-keys').onclick = $('btn-keys-close').onclick = toggleKeys;
@@ -430,7 +498,8 @@ document.addEventListener('keydown', e => {
   if (!me || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.tagName === 'INPUT') return;
   if (e.key === '?') { e.preventDefault(); toggleKeys(); return; }
-  if (!$('keys').hidden || !$('zoom').hidden) return;
+  if (e.key === 'Escape' && !$('overview').hidden) { $('overview').hidden = true; return; }
+  if (!$('keys').hidden || !$('zoom').hidden || !$('overview').hidden) return;
   if (e.key === 'ArrowRight') answer(true);
   else if (e.key === 'ArrowLeft') answer(false);
   else if (e.key === 'ArrowUp') answer('unsure');
