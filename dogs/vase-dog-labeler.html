@@ -78,14 +78,6 @@ button:disabled { opacity: 0.4; cursor: default; }
 #btn-yes { background: #E2FFDE; color: #1E5E16; }
 #btn-yes:hover:not(:disabled) { background: #c8f0c4; }
 #btn-no.chosen, #btn-unsure.chosen, #btn-yes.chosen { outline: 3px solid #ffe066; }
-#category-panel { padding: 0 10px 12px; background: rgba(0,0,0,0.6); text-align: center; flex-shrink: 0; }
-#categories { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; max-height: 30vh; overflow-y: auto; padding: 4px; }
-#categories button.chosen { outline: 3px solid #ffe066; }
-#new-category-form { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
-#new-category {
-  width: min(280px, 70vw); font-family: inherit; font-size: 1em; padding: 6px 10px;
-  border: 2px solid #38732F; border-radius: 5px; background: #E2FFDE; color: #1E5E16;
-}
 #question { text-align: center; padding-top: 8px; background: rgba(0,0,0,0.6); font-weight: bold; color: #E2FFDE; }
 
 #keys {
@@ -151,13 +143,6 @@ kbd {
     <button id="btn-unsure" title="↑">Not sure</button>
     <button id="btn-yes" title="→">Yes</button>
   </div>
-  <div id="category-panel" hidden>
-    <div id="categories"></div>
-    <form id="new-category-form">
-      <input id="new-category" maxlength="30" placeholder="New category" aria-label="New category" autocomplete="off">
-      <button>Add</button>
-    </form>
-  </div>
 </div>
 
 <div id="keys" hidden>
@@ -167,7 +152,6 @@ kbd {
       <tr><td><kbd>→</kbd></td><td>Yes</td></tr>
       <tr><td><kbd>←</kbd></td><td>No</td></tr>
       <tr><td><kbd>↑</kbd></td><td>Not sure</td></tr>
-      <tr><td><kbd>1</kbd> – <kbd>9</kbd></td><td>Pick a category</td></tr>
       <tr><td><kbd>↓</kbd></td><td>Back</td></tr>
       <tr><td><kbd>?</kbd></td><td>Show or hide shortcuts</td></tr>
     </table>
@@ -183,8 +167,7 @@ const DATABASE_URL = 'https://annotator-e4c7a-default-rtdb.firebaseio.com';
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const NAME_KEY = 'vase_dog_name';
-const BASE_CATEGORIES = ['neutral', 'playing', 'hunting'];
-const UNSURE = 'not sure';                            // always the last category button
+const UNSURE = 'not sure';
 
 const $ = id => document.getElementById(id);
 
@@ -192,8 +175,7 @@ let fb;               // Firebase database functions
 let db;
 let items = [];       // manifest rows
 let byGuid = new Map();
-let labels = {};      // guid → annotator id → {dog: true | false | 'unsure', category (if true), name, ts}
-let added = {};       // category id → name, for categories annotators added
+let labels = {};      // guid → annotator id → {dog: true | false | 'unsure', name, ts}
 let presence = {};    // session id → {who, name, viewing}
 let me = null;        // {id, name}
 let presenceRef = null;
@@ -201,7 +183,6 @@ let trail = [];       // guids visited, oldest first
 let pos = 0;          // index into trail
 let current = null;   // guid on screen, null when nothing is left
 let imgReady = false;
-let picking = false;  // answered yes, choosing a category
 let connected = false;
 let unsaved = 0;
 const skipped = new Set();
@@ -225,16 +206,6 @@ function parseManifest(text) {
 // Database keys cannot contain . # $ [ ] / or control characters.
 function nameToId(name) {
   return name.toLowerCase().replace(/[.#$\[\]\/\x00-\x1f\x7f]/g, '').replace(/\s+/g, ' ').trim();
-}
-
-// Built-in categories first, then added ones in alphabetical order, then "not sure".
-function allCategories() {
-  const fixed = [...BASE_CATEGORIES, UNSURE];
-  return [...BASE_CATEGORIES, ...Object.values(added).filter(c => !fixed.includes(c)).sort(), UNSURE];
-}
-
-function categoryKey(category, i) {
-  return category === UNSURE ? '↑' : i < 9 ? String(i + 1) : '';
 }
 
 function csvField(v) {
@@ -270,8 +241,6 @@ function pickNext() {
 function show(guid) {
   current = guid;
   imgReady = false;
-  picking = myLabel(guid)?.dog === true;
-  $('new-category').value = '';
   const img = $('main-img');
   $('message').hidden = true;
   img.hidden = !guid;
@@ -297,31 +266,10 @@ function showMessage(text, canRetry) {
 function renderButtons() {
   const answer = current ? myLabel(current) : undefined;
   $('btn-yes').disabled = $('btn-no').disabled = $('btn-unsure').disabled = !imgReady;
-  $('btn-yes').classList.toggle('chosen', picking);
-  $('btn-no').classList.toggle('chosen', !picking && answer?.dog === false);
-  $('btn-unsure').classList.toggle('chosen', !picking && answer?.dog === 'unsure');
-  $('btn-back').disabled = pos === 0 && !(picking && !answer);
-  $('category-panel').hidden = !picking;
-  $('question').textContent = picking ? 'Which category?' : 'Is there a dog?';
-  renderCategories();
-}
-
-function renderCategories() {
-  const chosen = current ? myLabel(current)?.category : undefined;
-  $('categories').replaceChildren(...allCategories().map((category, i) => {
-    const el = document.createElement('button');
-    el.textContent = category;
-    const key = categoryKey(category, i);
-    if (key) {
-      const hint = document.createElement('kbd');
-      hint.textContent = key;
-      el.prepend(hint, ' ');
-    }
-    el.disabled = !imgReady;
-    el.className = category === chosen ? 'chosen' : '';
-    el.onclick = () => answer(true, category);
-    return el;
-  }));
+  $('btn-yes').classList.toggle('chosen', answer?.dog === true);
+  $('btn-no').classList.toggle('chosen', answer?.dog === false);
+  $('btn-unsure').classList.toggle('chosen', answer?.dog === 'unsure');
+  $('btn-back').disabled = pos === 0;
 }
 
 function renderProgress() {
@@ -360,28 +308,12 @@ function renderConnection() {
 
 // ── Actions ──────────────────────────────────────────────────────────────────
 
-function sayYes() {
-  if (!me || !current || !imgReady) return;
-  picking = true;
-  renderButtons();
-}
-
-function addCategory(text) {
-  const name = text.toLowerCase().replace(/\s+/g, ' ').trim();
-  const id = nameToId(name);
-  if (!id) return;
-  $('new-category').value = '';
-  if (allCategories().some(c => nameToId(c) === id)) return;
-  fb.set(fb.ref(db, `categories/${id}`), name)
-    .catch(err => alert('That category was not added: ' + err.message));
-}
-
-// An answer is saved on "No" or "Not sure", or on choosing a category after "Yes".
-function answer(dog, category) {
+// Answers are saved as soon as they are given.
+function answer(dog) {
   if (!me || !current || !imgReady) return;
   const guid = current;
   unsaved++;
-  fb.set(fb.ref(db, `labels/${guid}/${me.id}`), { dog, ...(dog === true && { category }), name: me.name, ts: fb.serverTimestamp() })
+  fb.set(fb.ref(db, `labels/${guid}/${me.id}`), { dog, name: me.name, ts: fb.serverTimestamp() })
     .catch(err => alert('That answer was not saved: ' + err.message))
     .finally(() => { unsaved--; renderConnection(); });
   renderConnection();
@@ -397,16 +329,14 @@ function advance() {
 }
 
 function goBack() {
-  // From an unsaved "yes", Back returns to the yes/no question.
-  if (picking && !myLabel(current)) { picking = false; renderButtons(); return; }
   if (pos > 0) show(trail[--pos]);
 }
 
 function exportCSV() {
-  const lines = ['guid,annotator,dog,category,timestamp,record_uri'];
+  const lines = ['guid,annotator,dog,timestamp,record_uri'];
   for (const item of items) {
     for (const a of Object.values(labels[item.guid] || {})) {
-      lines.push([item.guid, a.name, a.dog === 'unsure' ? UNSURE : a.dog ? 'yes' : 'no', a.category, new Date(a.ts).toISOString(), item.record_uri]
+      lines.push([item.guid, a.name, a.dog === 'unsure' ? UNSURE : a.dog ? 'yes' : 'no', new Date(a.ts).toISOString(), item.record_uri]
         .map(csvField).join(','));
     }
   }
@@ -466,10 +396,6 @@ function startLabelling() {
     presence = snap.val() || {};
     renderProgress();
   });
-  fb.onValue(fb.ref(db, 'categories'), snap => {
-    added = snap.val() || {};
-    renderCategories();
-  });
   fb.onValue(fb.ref(db, '.info/connected'), snap => {
     connected = snap.val() === true;
     if (connected) fb.onDisconnect(presenceRef).remove().then(publishPresence);
@@ -485,17 +411,12 @@ img.onerror = () => { if (current) { img.hidden = true; showMessage('Image faile
 img.onclick = () => { $('zoom-img').src = img.src; $('zoom').hidden = false; };
 $('zoom').onclick = () => { $('zoom').hidden = true; };
 
-$('btn-yes').onclick = sayYes;
+$('btn-yes').onclick = () => answer(true);
 $('btn-no').onclick = () => answer(false);
 $('btn-unsure').onclick = () => answer('unsure');
 $('btn-back').onclick = goBack;
 $('btn-retry').onclick = () => show(current);
 $('btn-skip').onclick = () => { skipped.add(current); advance(); };
-$('new-category-form').onsubmit = e => {
-  e.preventDefault();
-  addCategory($('new-category').value);
-  document.activeElement.blur();   // so the new button's shortcut works straight away
-};
 $('btn-export').onclick = exportCSV;
 const toggleKeys = () => { $('keys').hidden = !$('keys').hidden; document.activeElement.blur(); };
 $('btn-keys').onclick = $('btn-keys-close').onclick = toggleKeys;
@@ -510,12 +431,7 @@ document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   if (e.key === '?') { e.preventDefault(); toggleKeys(); return; }
   if (!$('keys').hidden || !$('zoom').hidden) return;
-  const category = !picking ? undefined
-    : e.key === 'ArrowUp' ? UNSURE
-    : /^[1-9]$/.test(e.key) ? allCategories().filter(c => c !== UNSURE)[e.key - 1]
-    : undefined;
-  if (category) answer(true, category);
-  else if (e.key === 'ArrowRight') sayYes();
+  if (e.key === 'ArrowRight') answer(true);
   else if (e.key === 'ArrowLeft') answer(false);
   else if (e.key === 'ArrowUp') answer('unsure');
   else if (e.key === 'ArrowDown') goBack();

@@ -1,23 +1,13 @@
 {
   "rules": {
-    "categories": {
-      ".read": true,
-      "$category": {
-        ".write": "newData.exists() && !data.exists()",
-        ".validate": "$category.length <= 30 && newData.isString() && newData.val().length <= 30"
-      }
-    },
     "labels": {
       ".read": true,
       "$guid": {
         "$who": {
           ".write": "newData.exists()",
-          ".validate": "$guid.length === 36 && $who.length <= 40 && newData.hasChildren(['dog', 'name', 'ts']) && (newData.child('dog').val() !== true || newData.hasChild('category'))",
+          ".validate": "$guid.length === 36 && $who.length <= 40 && newData.hasChildren(['dog', 'name', 'ts'])",
           "dog": {
             ".validate": "newData.isBoolean() || newData.val() === 'unsure'"
-          },
-          "category": {
-            ".validate": "newData.isString() && newData.val().length <= 30 && newData.parent().child('dog').val() === true"
           },
           "name": {
             ".validate": "newData.isString() && newData.val().length <= 40"
